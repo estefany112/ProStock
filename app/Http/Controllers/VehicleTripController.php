@@ -19,25 +19,58 @@ class VehicleTripController extends Controller
     /**
      * Mostrar el control general de viajes de vehículos.
      */
-    public function index()
+    
+    public function index(Request $request)
     {
-        $trips = VehicleTrip::with([
+        $query = VehicleTrip::with([
             'vehicle',
             'driver',
             'registeredByEmployee',
             'passengers.employee',
-        ])
-            ->orderByRaw("
-                CASE
-                    WHEN status = 'EN_USO' THEN 1
-                    WHEN status = 'PENDIENTE' THEN 2
-                    WHEN status = 'NO_AUTORIZADO' THEN 3
-                    WHEN status = 'RETORNADO' THEN 4
-                    ELSE 5
-                END
-            ")
-            ->orderByDesc('departure_at')
-            ->paginate(15);
+        ]);
+
+        // FILTRAR POR ESTADO
+        $estadosPermitidos = [
+            'EN_USO',
+            'PENDIENTE',
+            'NO_AUTORIZADO',
+            'RETORNADO',
+        ];
+
+        if (
+            $request->filled('estado') &&
+            in_array($request->estado, $estadosPermitidos, true)
+        ) {
+            $query->where('status', $request->estado);
+        }
+
+        // FILTRAR POR FECHA INICIAL
+        if ($request->filled('desde')) {
+            $query->whereDate('departure_at', '>=', $request->desde);
+        }
+
+        // FILTRAR POR FECHA FINAL
+        if ($request->filled('hasta')) {
+            $query->whereDate('departure_at', '<=', $request->hasta);
+        }
+
+        // ORDENAR POR FECHA
+        $orden = $request->input('orden', 'recientes');
+
+        if (!in_array($orden, ['recientes', 'antiguos'], true)) {
+            $orden = 'recientes';
+        }
+
+        if ($orden === 'antiguos') {
+            $query->orderBy('departure_at', 'asc');
+        } else {
+            $query->orderBy('departure_at', 'desc');
+        }
+
+        // PAGINACIÓN DE 5 REGISTROS
+        $trips = $query
+            ->paginate(5)
+            ->withQueryString();
 
         return view('vehicle_trips.index', compact('trips'));
     }

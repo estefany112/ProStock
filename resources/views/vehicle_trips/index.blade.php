@@ -40,6 +40,159 @@
     </div>
 
 
+{{-- PANEL DE FILTROS --}}
+<div class="bg-slate-800/50 border border-slate-700
+            rounded-3xl p-6 mb-6 shadow-xl">
+
+    <div class="flex flex-col md:flex-row
+                md:items-center md:justify-between gap-3 mb-6">
+
+        <div>
+            <h2 class="text-xl font-bold text-white">
+                Filtros de búsqueda
+            </h2>
+
+            <p class="text-slate-400 text-sm mt-1">
+                Consulta los viajes según tus criterios.
+            </p>
+        </div>
+
+        <div class="text-sm text-slate-300">
+            Total de registros:
+            <span class="text-emerald-400 font-bold text-lg">
+                {{ $trips->total() }}
+            </span>
+        </div>
+
+    </div>
+
+    <form method="GET" action="{{ url()->current() }}">
+
+        <div class="grid grid-cols-1 md:grid-cols-2
+                    lg:grid-cols-4 gap-4">
+
+            {{-- ESTADO --}}
+            <div>
+                <label class="block text-sm font-medium
+                              text-slate-300 mb-2">
+                    Estado
+                </label>
+
+                <select name="estado"
+                        class="w-full bg-slate-900 border
+                               border-slate-700 rounded-xl
+                               px-4 py-3 text-white
+                               focus:ring-2 focus:ring-emerald-500">
+
+                    <option value="">Todos los estados</option>
+
+                    <option value="EN_USO"
+                        {{ request('estado') == 'EN_USO' ? 'selected' : '' }}>
+                        En uso
+                    </option>
+
+                    <option value="PENDIENTE"
+                        {{ request('estado') == 'PENDIENTE' ? 'selected' : '' }}>
+                        Pendiente
+                    </option>
+
+                    <option value="NO_AUTORIZADO"
+                        {{ request('estado') == 'NO_AUTORIZADO' ? 'selected' : '' }}>
+                        No autorizado
+                    </option>
+
+                    <option value="RETORNADO"
+                        {{ request('estado') == 'RETORNADO' ? 'selected' : '' }}>
+                        Retornado
+                    </option>
+
+                </select>
+            </div>
+
+            {{-- ORDEN --}}
+            <div>
+                <label class="block text-sm font-medium
+                              text-slate-300 mb-2">
+                    Ordenar por
+                </label>
+
+                <select name="orden"
+                        class="w-full bg-slate-900 border
+                               border-slate-700 rounded-xl
+                               px-4 py-3 text-white
+                               focus:ring-2 focus:ring-emerald-500">
+
+                    <option value="recientes"
+                        {{ request('orden', 'recientes') == 'recientes' ? 'selected' : '' }}>
+                        Más recientes primero
+                    </option>
+
+                    <option value="antiguos"
+                        {{ request('orden') == 'antiguos' ? 'selected' : '' }}>
+                        Más antiguos primero
+                    </option>
+
+                </select>
+            </div>
+
+            {{-- FECHA INICIAL --}}
+            <div>
+                <label class="block text-sm font-medium
+                              text-slate-300 mb-2">
+                    Desde
+                </label>
+
+                <input type="date"
+                       name="desde"
+                       value="{{ request('desde') }}"
+                       class="w-full bg-slate-900 border
+                              border-slate-700 rounded-xl
+                              px-4 py-3 text-white
+                              focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            {{-- FECHA FINAL --}}
+            <div>
+                <label class="block text-sm font-medium
+                              text-slate-300 mb-2">
+                    Hasta
+                </label>
+
+                <input type="date"
+                       name="hasta"
+                       value="{{ request('hasta') }}"
+                       class="w-full bg-slate-900 border
+                              border-slate-700 rounded-xl
+                              px-4 py-3 text-white
+                              focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+        </div>
+
+        {{-- BOTONES --}}
+        <div class="flex flex-wrap justify-end gap-3 mt-5">
+
+            <a href="{{ url()->current() }}"
+               class="px-5 py-3 rounded-xl
+                      bg-slate-700 hover:bg-slate-600
+                      text-white font-semibold transition">
+                Limpiar filtros
+            </a>
+
+            <button type="submit"
+                    class="px-6 py-3 rounded-xl
+                           bg-emerald-600 hover:bg-emerald-500
+                           text-white font-bold transition">
+                Aplicar filtros
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
     {{-- TABLA --}}
     <div class="bg-slate-800/50 backdrop-blur-md
                 border border-slate-700 rounded-3xl
