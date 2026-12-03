@@ -119,16 +119,20 @@ class VehicleTripController extends Controller
         // 2. CONDUCTORES CON LICENCIA VIGENTE
         // =====================================================
 
-        $drivers = Employee::where('active', true)
-            ->whereHas('licenses', function ($query) {
-                $query->whereDate(
-                    'expires_at',
-                    '>=',
-                    now()->toDateString()
-                );
-            })
-            ->orderBy('name')
-            ->get();
+       $drivers = Employee::where('active', true)
+        ->whereHas('licenses', function ($query) {
+            $query->whereDate(
+                'expires_at',
+                '>=',
+                now()->toDateString()
+            );
+        })
+        ->whereNotIn('id', VehicleTrip::where('status', 'EN_USO')
+            ->whereNotNull('driver_id')
+            ->select('driver_id')
+        )
+        ->orderBy('name')
+        ->get();
 
             // =====================================================
             // 3. EMPLEADOS AUTORIZADOS PARA REGISTRAR
@@ -408,6 +412,21 @@ class VehicleTripController extends Controller
             throw ValidationException::withMessages([
                 'driver_id' =>
                     'El empleado seleccionado no tiene una licencia de conducir vigente.',
+            ]);
+        }
+
+        // Validar que el conductor no tenga otro vehículo en uso.
+        $driverAlreadyInUse = VehicleTrip::where(
+            'driver_id',
+            $validated['driver_id']
+        )
+            ->where('status', 'EN_USO')
+            ->exists();
+
+        if ($driverAlreadyInUse) {
+            throw ValidationException::withMessages([
+                'driver_id' =>
+                    'Este conductor ya tiene un vehículo asignado en uso. Debes registrar primero su retorno.',
             ]);
         }
 
@@ -827,11 +846,19 @@ class VehicleTripController extends Controller
             ->get();
 
         $drivers = Employee::where('active', true)
-            ->whereHas('licenses', function ($query) {
-                $query->whereDate('expires_at', '>=', now()->toDateString());
-            })
-            ->orderBy('name')
-            ->get();
+        ->whereHas('licenses', function ($query) {
+            $query->whereDate(
+                'expires_at',
+                '>=',
+                now()->toDateString()
+            );
+        })
+        ->whereNotIn('id', VehicleTrip::where('status', 'EN_USO')
+            ->whereNotNull('driver_id')
+            ->select('driver_id')
+        )
+        ->orderBy('name')
+        ->get();
 
         $employeesForRegistration = Employee::where('active', true)
             ->where('puede_registrar_vehiculo', true)
