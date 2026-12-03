@@ -173,30 +173,27 @@
                        </label>
 
                        <select name="driver_id"
+                                class="w-full bg-slate-900/50 border border-slate-600 rounded-xl p-4 text-white
+                                    focus:outline-none focus:ring-2 focus:ring-emerald-500/50
+                                    focus:border-emerald-500 transition-all duration-300"
+                                required>
 
-                               class="w-full bg-slate-900/50 border border-slate-600 rounded-xl p-4 text-white
+                            @if($drivers->isEmpty())
+                                <option value="" selected disabled>
+                                    No hay conductores disponibles
+                                </option>
+                            @else
+                                <option value="">Seleccionar conductor</option>
 
-                                      focus:outline-none focus:ring-2 focus:ring-emerald-500/50
+                                @foreach($drivers as $driver)
+                                    <option value="{{ $driver->id }}"
+                                        {{ old('driver_id') == $driver->id ? 'selected' : '' }}>
+                                        {{ $driver->name }} - {{ $driver->codigo_personal }}
+                                    </option>
+                                @endforeach
+                            @endif
 
-                                      focus:border-emerald-500 transition-all duration-300"
-
-                               required>
-
-                           <option value="">Seleccionar conductor</option>
-
-                           @foreach($drivers as $driver)
-
-                               <option value="{{ $driver->id }}"
-
-                                   {{ old('driver_id') == $driver->id ? 'selected' : '' }}>
-
-                                   {{ $driver->name }} - {{ $driver->codigo_personal }}
-
-                               </option>
-
-                           @endforeach
-
-                       </select>
+                        </select>
 
                        @error('driver_id')
 
