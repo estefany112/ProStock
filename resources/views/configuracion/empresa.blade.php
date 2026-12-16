@@ -62,6 +62,31 @@
                         <input type="text" name="nombre" value="{{ old('nombre', $empresa->nombre) }}" placeholder="Ej. PROSERVE, S.A." class="w-full bg-slate-950/60 border border-white/10 p-3.5 rounded-xl text-white outline-none focus:border-indigo-500 transition-all font-bold" required>
                     </div>
 
+                    {{-- Propietario --}}
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-[0.15em] text-slate-400 mb-2">Propietario</label>
+                        <input
+                            type="text"
+                            name="propietario"
+                            value="{{ old('propietario', $empresa->propietario) }}"
+                            placeholder="Nombre del propietario"
+                            class="w-full bg-slate-950/60 border border-white/10 p-3.5 rounded-xl text-white outline-none focus:border-indigo-500 transition-all"
+                        >
+                    </div>
+
+                    {{-- Contador --}}
+                    <div>
+                        <label class="block text-xs font-black uppercase tracking-[0.15em] text-slate-400 mb-2">Contador</label>
+                        <input
+                            type="text"
+                            name="contador"
+                            value="{{ old('contador', $empresa->contador) }}"
+                            placeholder="Nombre del contador"
+                            class="w-full bg-slate-950/60 border border-white/10 p-3.5 rounded-xl text-white outline-none focus:border-indigo-500 transition-all"
+                        >
+                    </div>
+
+
                     {{-- NIT Tributario --}}
                     <div>
                         <label class="block text-xs font-black uppercase tracking-[0.15em] text-slate-400 mb-2">Nit Tributario *</label>

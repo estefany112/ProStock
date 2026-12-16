@@ -21,6 +21,8 @@ class EmpresaConfigController extends Controller
         $request->validate([
             'nombre' => 'required|string|max:255',
             'nit' => 'required|string|max:50',
+            'propietario' => 'nullable|string|max:255',
+            'contador' => 'nullable|string|max:255',
             'regimen_isr' => 'required|string|max:255',
             'direccion' => 'required|string',
             'telefono' => 'required|string|max:50',

@@ -11,6 +11,8 @@ class EmpresaConfig extends Model
     protected $fillable = [
         'nombre',
         'nit',
+        'propietario',
+        'contador',
         'regimen_isr',
         'direccion',
         'telefono',
