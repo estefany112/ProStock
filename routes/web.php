@@ -146,6 +146,8 @@ Route::middleware(['auth', 'system.access'])->group(function () {
     // MÓDULO PLANILLAS
     Route::get('/planillas', [PlanillaController::class, 'index'])->name('planillas.index');
     Route::post('/planillas', [PlanillaController::class, 'store'])->name('planillas.store');
+    Route::get('/planillas/reportes', [PlanillaController::class, 'reportes'])->name('planillas.reportes');
+    Route::get('/planillas/reportes/pdf', [PlanillaController::class, 'generarReportePdf'])->name('planillas.reportes.pdf');
     Route::get('/planillas/{id}', [PlanillaController::class, 'show'])->name('planillas.show');
     Route::post('/planillas/{id}/cerrar', [PlanillaController::class, 'cerrar'])->name('planillas.cerrar');
     Route::get('/planillas/{planilla}/boleta/{empleado}',[PlanillaController::class, 'boleta'])->name('planillas.boleta');

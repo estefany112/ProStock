@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Models\HoraExtra;
 use App\Models\Anticipo;
+use App\Models\EmpresaConfig;
 
 class PlanillaController extends Controller
 {
@@ -17,6 +18,308 @@ class PlanillaController extends Controller
     {
         $planillas = Planilla::orderBy('fecha_inicio', 'desc')->get();
         return view('planillas.index', compact('planillas'));
+    }
+
+   
+    public function reportes(Request $request)
+    {
+        $filtros = $request->validate([
+            'anio' => 'nullable|integer|min:2000|max:2100',
+            'mes' => 'nullable|integer|min:1|max:12',
+            'periodo' => 'nullable|in:mensual,primera_quincena,segunda_quincena',
+        ]);
+
+        $anio = $filtros['anio'] ?? now()->year;
+        $mes = $filtros['mes'] ?? now()->month;
+        $periodo = $filtros['periodo'] ?? 'mensual';
+
+        $primeraInicio = Carbon::create($anio, $mes, 1)->startOfDay();
+        $primeraFin = $primeraInicio->copy()->day(15)->endOfDay();
+
+        $segundaInicio = $primeraInicio->copy()->day(16)->startOfDay();
+        $segundaFin = $primeraInicio->copy()->endOfMonth()->endOfDay();
+
+        $primeraPlanilla = Planilla::whereDate('fecha_inicio', $primeraInicio)
+            ->first();
+
+        $segundaPlanilla = Planilla::whereDate('fecha_inicio', $segundaInicio)
+            ->first();
+
+        $planillas = collect();
+
+        if ($periodo === 'primera_quincena') {
+            if ($primeraPlanilla) {
+                $planillas->push($primeraPlanilla);
+            }
+        } elseif ($periodo === 'segunda_quincena') {
+            if ($segundaPlanilla) {
+                $planillas->push($segundaPlanilla);
+            }
+        } else {
+            if ($primeraPlanilla) {
+                $planillas->push($primeraPlanilla);
+            }
+
+            if ($segundaPlanilla) {
+                $planillas->push($segundaPlanilla);
+            }
+        }
+
+        $periodoCompleto = $primeraPlanilla
+            && $segundaPlanilla
+            && $primeraPlanilla->estado === 'cerrada'
+            && $segundaPlanilla->estado === 'cerrada';
+
+        $reporteDisponible = false;
+
+        if ($periodo === 'mensual') {
+            $reporteDisponible = $periodoCompleto;
+        } elseif ($periodo === 'primera_quincena') {
+            $reporteDisponible = $primeraPlanilla
+                && $primeraPlanilla->estado === 'cerrada';
+        } else {
+            $reporteDisponible = $segundaPlanilla
+                && $segundaPlanilla->estado === 'cerrada';
+        }
+
+        return view('planillas.reportes', compact(
+            'anio',
+            'mes',
+            'periodo',
+            'primeraPlanilla',
+            'segundaPlanilla',
+            'planillas',
+            'periodoCompleto',
+            'reporteDisponible'
+        ));
+    }
+
+    public function generarReportePdf(Request $request)
+    {
+        // 1. Validar filtros
+        $filtros = $request->validate([
+            'anio' => 'required|integer|min:2000|max:2100',
+            'mes' => 'required|integer|min:1|max:12',
+            'periodo' => 'required|in:mensual,primera_quincena,segunda_quincena',
+        ]);
+
+        $anio = $filtros['anio'];
+        $mes = $filtros['mes'];
+        $periodo = $filtros['periodo'];
+
+        // 2. Identificar las dos quincenas
+        $fechaBase = Carbon::create($anio, $mes, 1)->startOfDay();
+
+        $primeraInicio = $fechaBase->copy();
+        $segundaInicio = $fechaBase->copy()->day(16);
+
+        $primeraPlanilla = Planilla::whereDate(
+            'fecha_inicio',
+            $primeraInicio->toDateString()
+        )->first();
+
+        $segundaPlanilla = Planilla::whereDate(
+            'fecha_inicio',
+            $segundaInicio->toDateString()
+        )->first();
+
+        // 3. Validar disponibilidad de las planillas
+        if ($periodo === 'mensual') {
+
+            if (
+                !$primeraPlanilla ||
+                !$segundaPlanilla ||
+                $primeraPlanilla->estado !== 'cerrada' ||
+                $segundaPlanilla->estado !== 'cerrada'
+            ) {
+                return back()->with(
+                    'error',
+                    'No se puede generar el reporte mensual. Ambas quincenas deben estar cerradas.'
+                );
+            }
+
+            $planillas = collect([
+                $primeraPlanilla,
+                $segundaPlanilla
+            ]);
+
+        } elseif ($periodo === 'primera_quincena') {
+
+            if (!$primeraPlanilla || $primeraPlanilla->estado !== 'cerrada') {
+                return back()->with(
+                    'error',
+                    'La primera quincena no existe o todavía está abierta.'
+                );
+            }
+
+            $planillas = collect([$primeraPlanilla]);
+
+        } else {
+
+            if (!$segundaPlanilla || $segundaPlanilla->estado !== 'cerrada') {
+                return back()->with(
+                    'error',
+                    'La segunda quincena no existe o todavía está abierta.'
+                );
+            }
+
+            $planillas = collect([$segundaPlanilla]);
+        }
+
+        // 4. Obtener configuración de empresa
+        $empresa = EmpresaConfig::find(1);
+
+        if (!$empresa) {
+            return back()->with(
+                'error',
+                'No se encontró la configuración de la empresa.'
+            );
+        }
+
+        // 5. Obtener empleados de las planillas seleccionadas
+        $empleadosReporte = collect();
+
+        foreach ($planillas as $planilla) {
+
+            $planilla->load('employees');
+
+            if ($planilla->employees->isEmpty()) {
+                return back()->with(
+                    'error',
+                    'Una de las planillas seleccionadas no tiene empleados registrados.'
+                );
+            }
+
+            foreach ($planilla->employees as $empleado) {
+
+                // Excluir empleado 13
+                if ($empleado->id == 13) {
+                    continue;
+                }
+
+                $idEmpleado = $empleado->id;
+
+                // Crear registro si todavía no existe
+                if (!$empleadosReporte->has($idEmpleado)) {
+
+                    $empleadosReporte->put($idEmpleado, [
+                        'employee_id' => $idEmpleado,
+                        'dpi' => $empleado->dpi ?? '',
+                        'nombre' => $empleado->name,
+                        'salario' => 0,
+                        'horas_extras' => 0,
+                        'bonificacion' => 0,
+                        'igss' => 0,
+                        'isr' => 0,
+                        'otros' => 0,
+                        'total' => 0,
+                    ]);
+                }
+
+                // 6. Sumar valores históricos de cada quincena
+                $registro = $empleadosReporte->get($idEmpleado);
+
+                $registro['salario'] += (float) ($empleado->pivot->salary_base_quincenal ?? 0);
+
+                $registro['horas_extras'] += (float) ($empleado->pivot->horas_extras ?? 0);
+
+                $registro['bonificacion'] += (float) ($empleado->pivot->bonificacion ?? 0);
+
+                $registro['igss'] += (float) ($empleado->pivot->igss ?? 0);
+
+                $registro['isr'] += (float) ($empleado->pivot->isr ?? 0);
+
+                $registro['otros'] += (float) ($empleado->pivot->otros_descuentos ?? 0);
+
+                // 7. Calcular total sin anticipos
+                $registro['total'] =
+                    $registro['salario']
+                    + $registro['horas_extras']
+                    + $registro['bonificacion']
+                    - $registro['igss']
+                    - $registro['isr']
+                    - $registro['otros'];
+
+                $empleadosReporte->put($idEmpleado, $registro);
+            }
+        }
+
+        // 8. Ordenar empleados por nombre
+        $empleadosReporte = $empleadosReporte
+            ->sortBy('nombre')
+            ->values();
+
+        // 9. Calcular días del período
+        $diasMes = $fechaBase->daysInMonth;
+
+        if ($periodo === 'mensual') {
+
+            $diasLaborados = $diasMes;
+            $fechaDesde = $fechaBase->copy();
+            $fechaHasta = $fechaBase->copy()->endOfMonth();
+
+            $nombrePeriodo = 'Mensual';
+
+        } elseif ($periodo === 'primera_quincena') {
+
+            $diasLaborados = 15;
+            $fechaDesde = Carbon::parse($primeraPlanilla->fecha_inicio);
+            $fechaHasta = Carbon::parse($primeraPlanilla->fecha_fin);
+
+            $nombrePeriodo = 'Primera quincena';
+
+        } else {
+
+            $diasLaborados = $diasMes - 15;
+            $fechaDesde = Carbon::parse($segundaPlanilla->fecha_inicio);
+            $fechaHasta = Carbon::parse($segundaPlanilla->fecha_fin);
+
+            $nombrePeriodo = 'Segunda quincena';
+        }
+
+        // 10. Agregar días laborados a cada empleado
+        $empleadosReporte = $empleadosReporte->map(function ($empleado) use ($diasLaborados) {
+            $empleado['dias_laborados'] = $diasLaborados;
+
+            return $empleado;
+        });
+
+        // 11. Calcular totales generales
+        $totales = [
+            'salario' => $empleadosReporte->sum('salario'),
+            'horas_extras' => $empleadosReporte->sum('horas_extras'),
+            'bonificacion' => $empleadosReporte->sum('bonificacion'),
+            'igss' => $empleadosReporte->sum('igss'),
+            'isr' => $empleadosReporte->sum('isr'),
+            'otros' => $empleadosReporte->sum('otros'),
+            'total' => $empleadosReporte->sum('total'),
+        ];
+
+        // 12. Preparar encabezado
+        $periodoDesde = $fechaDesde->format('d/m/Y');
+        $periodoHasta = $fechaHasta->format('d/m/Y');
+
+        $mesNombre = $fechaBase->locale('es')->translatedFormat('F');
+
+        // 13. Generar PDF
+        $pdf = Pdf::loadView('planillas.reporte_pdf', compact(
+            'empresa',
+            'empleadosReporte',
+            'totales',
+            'anio',
+            'mes',
+            'mesNombre',
+            'periodo',
+            'nombrePeriodo',
+            'diasLaborados',
+            'periodoDesde',
+            'periodoHasta'
+        ))->setPaper('letter', 'landscape');
+
+        // 14. Descargar documento
+        $nombreArchivo = "Reporte_Planilla_{$mesNombre}_{$anio}.pdf";
+
+        return $pdf->download($nombreArchivo);
     }
 
    public function store(Request $request)
@@ -147,7 +450,7 @@ public function show($id)
             continue; // evita errores si no existe
         }
 
-        // TODO desde la BD (pivot)
+        // desde la BD (pivot)
         $salario      = $detalle->pivot->salary_base_quincenal ?? 0;
         $bonificacion = $detalle->pivot->bonificacion ?? 0;
         $horasExtras  = $detalle->pivot->horas_extras ?? 0;
@@ -468,7 +771,7 @@ public function marcarPagado($planillaId, $empleadoId)
     $planilla->employees()->updateExistingPivot($empleadoId, [
         'estado_pago' => 'pagado',
         'fecha_pago' => now(),
-        'usuario_pago_id' => auth()->id(),
+        'usuario_pago_id' => \Illuminate\Support\Facades\Auth::id(),
     ]);
 
     return back()->with('success', 'Pago registrado correctamente.');
