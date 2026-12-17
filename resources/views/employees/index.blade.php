@@ -250,6 +250,7 @@
 
 
                         {{-- SALARIO --}}
+                    @if(auth()->user()->hasPermission('view_employee_salary'))
                         <td class="px-6 py-4 hidden sm:table-cell">
 
                             <div class="text-sm font-semibold text-slate-200">
@@ -261,7 +262,7 @@
                             </div>
 
                         </td>
-
+                    @endif
 
                         {{-- ESTADO --}}
                         <td class="px-6 py-4 text-center">

@@ -60,7 +60,9 @@
                     <input type="text" name="position" value="{{ old('position', $employee->position) }}"
                            class="w-full border rounded-lg px-3 py-2" required>
                 </div>
-
+            
+            @if(auth()->user()->hasPermission('view_employee_salary') &&
+            auth()->user()->hasPermission('edit_employee_salary'))
                 <div>
                     <label class="block text-sm font-medium">Salario base mensual</label>
                     <input type="number" name="salary_base" step="0.01" min="0"
@@ -68,6 +70,7 @@
                            class="w-full border rounded-lg px-3 py-2" required>
                 </div>
 
+            @endif
                 <div>
                     <label class="block text-sm font-medium">Fecha de ingreso</label>
                     <input type="date" name="fecha_ingreso"
