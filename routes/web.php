@@ -83,7 +83,39 @@ Route::middleware(['auth', 'system.access'])->group(function () {
     Route::resource('filas', FilaController::class);
     Route::resource('columnas', ColumnaController::class);
     Route::resource('niveles', NivelController::class);
-    Route::resource('clientes', ClienteController::class);
+    
+    // MÓDULO DE CLIENTES
+    Route::get('/clientes', [ClienteController::class, 'index'])
+        ->name('clientes.index')
+        ->middleware('permission:clientes.view');
+
+    Route::get('/clientes/create', [ClienteController::class, 'create'])
+        ->name('clientes.create')
+        ->middleware('permission:clientes.create');
+
+    Route::post('/clientes', [ClienteController::class, 'store'])
+        ->name('clientes.store')
+        ->middleware('permission:clientes.create');
+
+    Route::get('/clientes/{cliente}', [ClienteController::class, 'show'])
+        ->name('clientes.show')
+        ->middleware('permission:clientes.view');
+
+    Route::get('/clientes/{cliente}/edit', [ClienteController::class, 'edit'])
+        ->name('clientes.edit')
+        ->middleware('permission:clientes.edit');
+
+    Route::put('/clientes/{cliente}', [ClienteController::class, 'update'])
+        ->name('clientes.update')
+        ->middleware('permission:clientes.edit');
+
+    Route::patch('/clientes/{cliente}', [ClienteController::class, 'update'])
+        ->middleware('permission:clientes.edit');
+
+    Route::delete('/clientes/{cliente}', [ClienteController::class, 'destroy'])
+        ->name('clientes.destroy')
+        ->middleware('permission:clientes.delete');
+
     // MÓDULO DE ADMIN
     Route::get('/admin/users', [UserController::class, 'index'])->name('admin.users');
     Route::post('/admin/users/{user}/roles', [UserController::class, 'updateRole'])->name('admin.users.roles')->middleware('permission:assign_roles');

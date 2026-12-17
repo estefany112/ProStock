@@ -114,6 +114,7 @@
                 </a>
 
                 {{-- EDITAR --}}
+                @if(auth()->user()->hasPermission('clientes.edit'))
                 <a href="{{ route('clientes.edit', $cliente) }}"
                    class="bg-cyan-600 hover:bg-cyan-500 text-white px-6 py-3 rounded-2xl shadow-lg shadow-cyan-900/30 transition-all transform hover:-translate-y-1 flex items-center gap-2 font-bold">
 
@@ -135,6 +136,8 @@
 
                 </a>
 
+                @endif
+                
             </div>
 
         </div>

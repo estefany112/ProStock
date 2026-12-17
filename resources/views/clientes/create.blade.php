@@ -65,6 +65,7 @@
         @endif
 
         {{-- FORMULARIO --}}
+        @if(auth()->user()->hasPermission('clientes.create'))
         <form action="{{ route('clientes.store') }}"
               method="POST"
               class="bg-white/5 backdrop-blur-2xl border border-white/10 rounded-[2rem] p-10 shadow-2xl animate-reveal"
@@ -186,6 +187,11 @@
             </div>
 
         </form>
+        @else
+            <div class="bg-red-500/10 border border-red-500/20 rounded-2xl p-6 text-red-400">
+                No tienes permiso para crear clientes.
+            </div>
+        @endif
     </div>
 </div>
 

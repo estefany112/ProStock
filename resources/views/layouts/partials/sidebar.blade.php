@@ -65,11 +65,13 @@
         </a>
 
 
+        
         {{-- ===================================================== --}}
         {{-- GESTIÓN COMERCIAL --}}
         {{-- ===================================================== --}}
 
-        @if(auth()->user()->hasAnyRole(['admin', 'ventas']))
+        @if(auth()->user()->hasPermission('clientes.view') ||
+            auth()->user()->hasPermission('cotizaciones.view'))
 
             <div
                 x-data="{
@@ -114,33 +116,40 @@
                 <div x-cloak x-show="openComercial" x-collapse class="pl-4 space-y-1">
 
                     {{-- CLIENTES --}}
-                    <a
-                        href="{{ route('clientes.index') }}"
-                        class="block px-4 py-2 text-sm rounded-lg border-l-2
-                            {{ request()->routeIs('clientes.*')
-                                ? 'border-cyan-500 text-white bg-slate-900'
-                                : 'border-slate-800 text-slate-500 hover:text-slate-300' }}"
-                    >
-                        Clientes
-                    </a>
+                    @if(auth()->user()->hasPermission('clientes.view'))
+
+                        <a
+                            href="{{ route('clientes.index') }}"
+                            class="block px-4 py-2 text-sm rounded-lg border-l-2
+                                {{ request()->routeIs('clientes.*')
+                                    ? 'border-cyan-500 text-white bg-slate-900'
+                                    : 'border-slate-800 text-slate-500 hover:text-slate-300' }}"
+                        >
+                            Clientes
+                        </a>
+
+                    @endif
 
                     {{-- COTIZACIONES --}}
-                    <a
-                        href="{{ route('cotizaciones.index') }}"
-                        class="block px-4 py-2 text-sm rounded-lg border-l-2
-                            {{ request()->routeIs('cotizaciones.*')
-                                ? 'border-cyan-500 text-white bg-slate-900'
-                                : 'border-slate-800 text-slate-500 hover:text-slate-300' }}"
-                    >
-                        Cotizaciones
-                    </a>
+                    @if(auth()->user()->hasPermission('cotizaciones.view'))
+
+                        <a
+                            href="{{ route('cotizaciones.index') }}"
+                            class="block px-4 py-2 text-sm rounded-lg border-l-2
+                                {{ request()->routeIs('cotizaciones.*')
+                                    ? 'border-cyan-500 text-white bg-slate-900'
+                                    : 'border-slate-800 text-slate-500 hover:text-slate-300' }}"
+                        >
+                            Cotizaciones
+                        </a>
+
+                    @endif
 
                 </div>
 
             </div>
 
         @endif
-
 
         {{-- ===================================================== --}}
         {{-- OPERACIONES --}}

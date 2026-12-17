@@ -10,29 +10,23 @@ class ClienteController extends Controller
     // LISTADO
     public function index(Request $request)
     {
+        abort_unless(auth()->user()->hasPermission('clientes.view'), 403);
+
         $search = trim($request->get('search', ''));
 
         $clientes = Cliente::query()
-
             ->when($search, function ($qry) use ($search) {
-
                 $qry->where(function ($w) use ($search) {
-
                     $w->where('nombre', 'like', "%{$search}%")
-                    ->orWhere('empresa', 'like', "%{$search}%")
-                    ->orWhere('nit', 'like', "%{$search}%")
-                    ->orWhere('telefono', 'like', "%{$search}%")
-                    ->orWhere('correo', 'like', "%{$search}%")
-                    ->orWhere('direccion', 'like', "%{$search}%");
-
+                        ->orWhere('empresa', 'like', "%{$search}%")
+                        ->orWhere('nit', 'like', "%{$search}%")
+                        ->orWhere('telefono', 'like', "%{$search}%")
+                        ->orWhere('correo', 'like', "%{$search}%")
+                        ->orWhere('direccion', 'like', "%{$search}%");
                 });
-
             })
-
             ->orderBy('nombre')
-
             ->paginate(10)
-
             ->withQueryString();
 
         return view('clientes.index', compact('clientes', 'search'));
@@ -41,14 +35,17 @@ class ClienteController extends Controller
     // FORMULARIO
     public function create()
     {
+        abort_unless(auth()->user()->hasPermission('clientes.create'), 403);
+
         return view('clientes.create');
     }
 
     // GUARDAR
     public function store(Request $request)
     {
-        $request->validate([
+        abort_unless(auth()->user()->hasPermission('clientes.create'), 403);
 
+        $datos = $request->validate([
             'tipo_cliente' => 'required',
             'nombre' => 'required|max:150',
             'empresa' => 'nullable|max:150',
@@ -56,20 +53,9 @@ class ClienteController extends Controller
             'telefono' => 'nullable|max:50',
             'correo' => 'nullable|email',
             'direccion' => 'nullable',
-
         ]);
 
-        Cliente::create([
-
-            'tipo_cliente' => $request->tipo_cliente,
-            'nombre' => $request->nombre,
-            'empresa' => $request->empresa,
-            'nit' => $request->nit,
-            'telefono' => $request->telefono,
-            'correo' => $request->correo,
-            'direccion' => $request->direccion,
-
-        ]);
+        Cliente::create($datos);
 
         return redirect()
             ->route('clientes.index')
@@ -79,20 +65,25 @@ class ClienteController extends Controller
     // VER CLIENTE
     public function show(Cliente $cliente)
     {
+        abort_unless(auth()->user()->hasPermission('clientes.view'), 403);
+
         return view('clientes.show', compact('cliente'));
     }
 
     // FORM EDITAR
     public function edit(Cliente $cliente)
     {
+        abort_unless(auth()->user()->hasPermission('clientes.edit'), 403);
+
         return view('clientes.edit', compact('cliente'));
     }
 
     // ACTUALIZAR
     public function update(Request $request, Cliente $cliente)
     {
-        $request->validate([
+        abort_unless(auth()->user()->hasPermission('clientes.edit'), 403);
 
+        $datos = $request->validate([
             'tipo_cliente' => 'required',
             'nombre' => 'required|max:150',
             'empresa' => 'nullable|max:150',
@@ -100,10 +91,9 @@ class ClienteController extends Controller
             'telefono' => 'nullable|max:50',
             'correo' => 'nullable|email',
             'direccion' => 'nullable',
-
         ]);
 
-        $cliente->update($request->all());
+        $cliente->update($datos);
 
         return redirect()
             ->route('clientes.index')
@@ -113,6 +103,8 @@ class ClienteController extends Controller
     // ELIMINAR
     public function destroy(Cliente $cliente)
     {
+        abort_unless(auth()->user()->hasPermission('clientes.delete'), 403);
+
         $cliente->delete();
 
         return redirect()
