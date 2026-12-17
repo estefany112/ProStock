@@ -98,17 +98,22 @@
         </div>
 
         <div class="flex bg-stone-200">
-            <a href="{{ route('cotizaciones.index') }}" class="flex-1 py-4 text-center border-r border-stone-300 text-stone-700 font-black uppercase text-[9px] hover:bg-stone-300">Volver</a>
-            
-            @if(!$cotizacion->estaCongelada())
+            @if(auth()->user()->hasPermission('cotizaciones.view'))
+                <a href="{{ route('cotizaciones.index') }}" class="flex-1 py-4 text-center border-r border-stone-300 text-stone-700 font-black uppercase text-[9px] hover:bg-stone-300">Volver</a>
+            @endif
+
+            @if(auth()->user()->hasPermission('cotizaciones.edit') && !$cotizacion->estaCongelada())
                 <a href="{{ route('cotizaciones.edit', $cotizacion->id) }}" class="flex-1 py-4 text-center border-r border-stone-300 bg-sky-100 text-sky-800 font-black uppercase text-[9px] hover:bg-sky-200">Editar</a>
+                
                 <form action="{{ route('cotizaciones.congelar', $cotizacion) }}" method="POST" class="flex-1 border-r border-stone-300">
                     @csrf
                     <button type="submit" class="w-full h-full text-center bg-emerald-800 text-white font-black uppercase text-[9px] hover:bg-emerald-900">Congelar</button>
                 </form>
             @endif
             
-            <a href="{{ route('cotizaciones.pdf', $cotizacion) }}" target="_blank" class="flex-1 py-4 text-center bg-stone-800 text-white font-black uppercase text-[9px] hover:bg-black">Exportar PDF</a>
+            @if(auth()->user()->hasPermission('cotizaciones.pdf'))
+                <a href="{{ route('cotizaciones.pdf', $cotizacion) }}" target="_blank" class="flex-1 py-4 text-center bg-stone-800 text-white font-black uppercase text-[9px] hover:bg-black">Exportar PDF</a>
+            @endif
         </div>
     </div>
 </div>

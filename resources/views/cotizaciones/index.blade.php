@@ -65,6 +65,7 @@
             </div>
 
             {{-- BOTÓN CREAR NUEVA COTIZACIÓN --}}
+            @if(auth()->user()->hasPermission('cotizaciones.create'))
             <div class="w-full lg:w-auto flex flex-row items-center justify-end self-end">
                 <a href="{{ route('cotizaciones.create') }}"
                    class="w-full sm:w-auto bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white px-6 py-3.5 rounded-2xl shadow-lg shadow-fuchsia-950/40 transition-all transform hover:-translate-y-1 flex items-center justify-center gap-2 font-bold whitespace-nowrap">
@@ -72,6 +73,7 @@
                     Nueva Cotización
                 </a>
             </div>
+            @endif
         </header>
 
         {{-- BARRA DE FILTROS Y BÚSQUEDA RÁPIDA --}}
@@ -153,13 +155,15 @@
                                     <div class="flex items-center justify-center gap-2">
                                         
                                         {{-- BOTÓN: SHOW --}}
+                                        @if(auth()->user()->hasPermission('cotizaciones.view'))
                                         <a href="{{ route('cotizaciones.show', $cotizacion) }}" 
                                            class="p-2 bg-white/5 border border-white/5 rounded-xl hover:bg-fuchsia-500/20 hover:border-fuchsia-500/30 text-slate-400 hover:text-fuchsia-400 transition-all"
                                            title="Visualizar Comprobante">
                                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                         </a>
+                                        @endif
 
-                                        @if(!$cotizacion->estaCongelada())
+                                        @if(auth()->user()->hasPermission('cotizaciones.edit') && !$cotizacion->estaCongelada())
                                         {{-- BOTÓN: EDIT --}}
                                         <a href="{{ route('cotizaciones.edit', $cotizacion) }}" 
                                            class="p-2 bg-white/5 border border-white/5 rounded-xl hover:bg-amber-500/20 hover:border-amber-500/30 text-slate-400 hover:text-amber-400 transition-all"
@@ -169,6 +173,7 @@
                                         @endif
 
                                         {{-- BOTÓN: DESTROY (Con confirmación preventiva nativa) --}}
+                                        @if(auth()->user()->hasPermission('cotizaciones.delete'))
                                         <form action="{{ route('cotizaciones.destroy', $cotizacion) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar la cotización {{ $cotizacion->folio }} permanentemente de la base de datos?');" class="inline-block">
                                             @csrf
                                             @method('DELETE')
@@ -178,7 +183,7 @@
                                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M1 7h22m-5-3H8m1 0V2h6v2"/></svg>
                                             </button>
                                         </form>
-
+                                        @endif
                                     </div>
                                 </td>
 

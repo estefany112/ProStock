@@ -57,9 +57,11 @@ trix-toolbar .trix-button.trix-active::before {
                 </span>
                 <h1 class="text-3xl font-black text-white tracking-tighter">Crear Nueva Cotización</h1>
             </div>
-            <a href="{{ route('cotizaciones.index') }}" class="bg-white/5 text-slate-300 hover:bg-white/10 px-4 py-2 rounded-xl text-xs font-bold border border-white/10 transition-all">
-                ✕ Cancelar y Volver
-            </a>
+            @if(auth()->user()->hasPermission('cotizaciones.view'))
+                <a href="{{ route('cotizaciones.index') }}" class="bg-white/5 text-slate-300 hover:bg-white/10 px-4 py-2 rounded-xl text-xs font-bold border border-white/10 transition-all">
+                    ✕ Cancelar y Volver
+                </a>
+            @endif
         </header>
 
         @if($errors->any())
@@ -296,9 +298,11 @@ trix-toolbar .trix-button.trix-active::before {
                 </div>
             </div>
 
+        @if(auth()->user()->hasPermission('cotizaciones.create'))
             <button type="submit" class="w-full bg-gradient-to-r from-fuchsia-600 to-indigo-600 hover:from-fuchsia-500 hover:to-indigo-500 text-white font-bold py-4 rounded-2xl shadow-xl uppercase tracking-wider text-xs transition-all">
                 Procesar y Registrar Cotización Única
             </button>
+        @endif
         </form>
     </div>
 </div>

@@ -205,20 +205,53 @@ Route::middleware(['auth', 'system.access'])->group(function () {
     Route::get('/anticipos/historial', [AnticipoController::class, 'historial'])->name('anticipos.historial');
     Route::get('/anticipos/detalle/{empleado}/{inicio}/{fin}', [AnticipoController::class, 'detalle'])->name('anticipos.detalle');
 
-    // MODULO DE COTIZACIONES
-    Route::get('/cotizaciones', [CotizacionController::class, 'index'])->name('cotizaciones.index');
-    Route::get('/cotizaciones/create', [CotizacionController::class, 'create'])->name('cotizaciones.create');
-    Route::post('/cotizaciones', [CotizacionController::class, 'store'])->name('cotizaciones.store');
-    Route::get('/cotizaciones/{cotizacion}', [CotizacionController::class, 'show'])->name('cotizaciones.show');
-    Route::get('/cotizaciones/{cotizacion}/edit', [CotizacionController::class, 'edit'])->name('cotizaciones.edit');
-    Route::put('/cotizaciones/{cotizacion}', [CotizacionController::class, 'update'])->name('cotizaciones.update');
-    Route::delete('/cotizaciones/{cotizacion}', [CotizacionController::class, 'destroy'])->name('cotizaciones.destroy');
-    Route::post('/cotizaciones/{cotizacion}/congelar',
-    [CotizacionController::class, 'congelar'])
-    ->name('cotizaciones.congelar');
-    Route::get('/cotizaciones/{cotizacion}/pdf',
-    [CotizacionController::class, 'pdf'])
-    ->name('cotizaciones.pdf');
+    // MÓDULO DE COTIZACIONES
+
+    // CONSULTAR
+    Route::get('/cotizaciones', [CotizacionController::class, 'index'])
+        ->name('cotizaciones.index')
+        ->middleware('permission:cotizaciones.view');
+
+    // CREAR
+    Route::get('/cotizaciones/create', [CotizacionController::class, 'create'])
+        ->name('cotizaciones.create')
+        ->middleware('permission:cotizaciones.create');
+
+    // VER DETALLE
+    Route::get('/cotizaciones/{cotizacion}', [CotizacionController::class, 'show'])
+        ->name('cotizaciones.show')
+        ->middleware('permission:cotizaciones.view');
+
+    // GUARDAR
+    Route::post('/cotizaciones', [CotizacionController::class, 'store'])
+        ->name('cotizaciones.store')
+        ->middleware('permission:cotizaciones.create');
+
+    // EDITAR
+    Route::get('/cotizaciones/{cotizacion}/edit', [CotizacionController::class, 'edit'])
+        ->name('cotizaciones.edit')
+        ->middleware('permission:cotizaciones.edit');
+
+    // ACTUALIZAR
+    Route::put('/cotizaciones/{cotizacion}', [CotizacionController::class, 'update'])
+        ->name('cotizaciones.update')
+        ->middleware('permission:cotizaciones.edit');
+
+    // ELIMINAR
+    Route::delete('/cotizaciones/{cotizacion}', [CotizacionController::class, 'destroy'])
+        ->name('cotizaciones.destroy')
+        ->middleware('permission:cotizaciones.delete');
+
+    // CONGELAR
+    Route::post('/cotizaciones/{cotizacion}/congelar', [CotizacionController::class, 'congelar'])
+        ->name('cotizaciones.congelar')
+        ->middleware('permission:cotizaciones.freeze');
+
+    // GENERAR PDF
+    Route::get('/cotizaciones/{cotizacion}/pdf', [CotizacionController::class, 'pdf'])
+        ->name('cotizaciones.pdf')
+        ->middleware('permission:cotizaciones.pdf');
+
 
    // MÓDULO DE VEHÍCULOS
     Route::get('/vehiculos', [VehiculoController::class, 'index'])

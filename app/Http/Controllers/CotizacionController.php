@@ -16,6 +16,8 @@ class CotizacionController extends Controller
      */
     public function index(Request $request)
     {
+        abort_unless(auth()->user()->hasPermission('cotizaciones.view'), 403);
+
         $search = trim($request->get('search', ''));
         $estado = $request->get('estado', '');
 
@@ -44,6 +46,8 @@ class CotizacionController extends Controller
      */
     public function create()
     {
+        abort_unless(auth()->user()->hasPermission('cotizaciones.create'), 403);
+
         $empresa = EmpresaConfig::find(1) ?? new EmpresaConfig();
         $clientes = Cliente::orderBy('nombre')->get();
 
@@ -66,6 +70,8 @@ class CotizacionController extends Controller
      */
     public function store(Request $request)
     {
+        abort_unless(auth()->user()->hasPermission('cotizaciones.create'), 403);
+
         $cliente = Cliente::findOrFail($request->cliente_id);
 
         $reglasNog = [];
@@ -103,12 +109,6 @@ class CotizacionController extends Controller
 
         try {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Crear cotización
-            |--------------------------------------------------------------------------
-            */
-
             $cotizacion = new Cotizacion();
 
             $cotizacion->folio = $this->generarFolio();
@@ -127,18 +127,12 @@ class CotizacionController extends Controller
             $cotizacion->nombre_firmante = $request->nombre_firmante;
             $cotizacion->nog = $request->nog;
 
-            // Inicialmente en cero
             $cotizacion->subtotal = 0;
             $cotizacion->total = 0;
 
             $cotizacion->save();
 
-            /*
-            |--------------------------------------------------------------------------
-            | Guardar ítems comerciales
-            |--------------------------------------------------------------------------
-            */
-
+            // Guardar ítems comerciales
             $subtotal = 0;
 
             foreach ($request->items as $item) {
@@ -157,12 +151,7 @@ class CotizacionController extends Controller
                 $subtotal += $itemTotal;
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Guardar detalles técnicos
-            |--------------------------------------------------------------------------
-            */
-
+            // Guardar detalles técnicos
             if (!empty($request->detalles)) {
 
                 foreach ($request->detalles as $detalle) {
@@ -181,12 +170,7 @@ class CotizacionController extends Controller
                 }
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Actualizar totales
-            |--------------------------------------------------------------------------
-            */
-
+            // Actualizar totales
             $cotizacion->update([
                 'subtotal' => $subtotal,
                 'total' => $subtotal,
@@ -216,6 +200,8 @@ class CotizacionController extends Controller
      */
     public function show(Cotizacion $cotizacion)
     {
+        abort_unless(auth()->user()->hasPermission('cotizaciones.view'), 403);
+
         $cotizacion->load('items', 'cliente');
 
         $empresa = EmpresaConfig::find(1) ?? new EmpresaConfig();
@@ -242,6 +228,8 @@ class CotizacionController extends Controller
      */
     public function edit(Cotizacion $cotizacion)
     {
+        abort_unless(auth()->user()->hasPermission('cotizaciones.edit'), 403);
+
         $clientes = Cliente::orderBy('nombre')->get();
 
         $empresa = EmpresaConfig::find(1) ?? new EmpresaConfig();
@@ -275,6 +263,8 @@ class CotizacionController extends Controller
      */
     public function update(Request $request, Cotizacion $cotizacion)
     {
+        abort_unless(auth()->user()->hasPermission('cotizaciones.edit'), 403);
+
         if ($cotizacion->estaCongelada()) {
             abort(403, 'La cotización está bloqueada.');
         }
@@ -312,12 +302,7 @@ class CotizacionController extends Controller
 
         try {
 
-            /*
-            |--------------------------------------------------------------------------
-            | Actualizar datos generales
-            |--------------------------------------------------------------------------
-            */
-
+            // Actualizar datos generales
             $cotizacion->update([
                 'fecha_emision' => $request->fecha_emision,
                 'cliente_id' => $request->cliente_id,
@@ -331,22 +316,12 @@ class CotizacionController extends Controller
                 'nombre_firmante' => $request->nombre_firmante,
             ]);
 
-            /*
-            |--------------------------------------------------------------------------
-            | Eliminar ítems anteriores
-            |--------------------------------------------------------------------------
-            */
-
+            // Eliminar ítems anteriores
             $cotizacion->items()->delete();
 
             $subtotal = 0;
 
-            /*
-            |--------------------------------------------------------------------------
-            | Re-guardar ítems comerciales
-            |--------------------------------------------------------------------------
-            */
-
+            // Re-guardar ítems comerciales
             foreach ($request->items as $item) {
 
                 $totalItem =
@@ -365,12 +340,7 @@ class CotizacionController extends Controller
                 $subtotal += $totalItem;
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Re-guardar detalles técnicos
-            |--------------------------------------------------------------------------
-            */
-
+            // Re-guardar detalles técnicos
             if ($request->has('detalles')) {
 
                 foreach ($request->detalles as $detalle) {
@@ -394,12 +364,7 @@ class CotizacionController extends Controller
                 }
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Actualizar totales y total en letras
-            |--------------------------------------------------------------------------
-            */
-
+            // Actualizar totales y total en letras
             $cotizacion->update([
                 'subtotal' => $subtotal,
                 'total' => $subtotal,
@@ -429,6 +394,8 @@ class CotizacionController extends Controller
      */
     public function destroy(Cotizacion $cotizacion)
     {
+        abort_unless(auth()->user()->hasPermission('cotizaciones.delete'), 403);
+
         if ($cotizacion->estaCongelada()) {
             abort(403, 'No puede eliminar una cotización congelada.');
         }
@@ -505,7 +472,7 @@ class CotizacionController extends Controller
             )
         );
 
-       $mes = now()->format('m');
+        $mes = now()->format('m');
 
         // Bloquear el contador durante la transacción
         $contador = DB::table('cotizacion_correlativos')
@@ -547,6 +514,8 @@ class CotizacionController extends Controller
      */
     public function congelar(Cotizacion $cotizacion)
     {
+        abort_unless(auth()->user()->hasPermission('cotizaciones.freeze'), 403);
+
         if ($cotizacion->estado === 'congelada') {
 
             return back()
@@ -575,6 +544,8 @@ class CotizacionController extends Controller
      */
     public function pdf(Cotizacion $cotizacion)
     {
+        abort_unless(auth()->user()->hasPermission('cotizaciones.pdf'), 403);
+
         $cotizacion->load([
             'cliente',
             'items'
