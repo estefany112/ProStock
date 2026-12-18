@@ -151,9 +151,11 @@
                         Puesto
                     </th>
 
+                    @if(auth()->user()->hasPermission('view_employee_salary'))
                     <th class="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-400 hidden sm:table-cell">
                         Salario base
                     </th>
+                    @endif
 
                     <th class="px-6 py-4 text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center">
                         Estado
@@ -250,7 +252,8 @@
 
 
                         {{-- SALARIO --}}
-                    @if(auth()->user()->hasPermission('view_employee_salary'))
+                    @if(auth()->user()->hasPermission('view_employee_salary')) 
+                    
                         <td class="px-6 py-4 hidden sm:table-cell">
 
                             <div class="text-sm font-semibold text-slate-200">
@@ -362,7 +365,11 @@
                             <div class="flex items-center justify-end gap-1">
 
                                 {{-- EDITAR --}}
-                                @if($employee->status == 'activo' && $employee->active == 1)
+                                @if(
+                                    auth()->user()->hasPermission('employee.edit') &&
+                                    $employee->status == 'activo' &&
+                                    $employee->active == 1
+                                )
 
                                     <a href="{{ route('employees.edit', $employee->id) }}"
                                        title="Editar empleado"
@@ -386,6 +393,7 @@
                                 @endif
 
                                 {{-- LICENCIA DE CONDUCIR --}}
+                                @if(auth()->user()->hasRole('admin'))
                                 <a href="{{ route('employees.license.edit', $employee) }}"
                                 title="Gestionar licencia de conducir"
                                 class="inline-flex items-center justify-center
@@ -414,6 +422,7 @@
                                     </svg>
 
                                 </a>
+                                @endif
 
                                 {{-- HISTORIAL --}}
                                 <a href="{{ route('employee.movements.index', $employee) }}"

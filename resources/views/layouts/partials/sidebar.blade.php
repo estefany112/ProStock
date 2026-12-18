@@ -318,7 +318,8 @@
         {{-- TALENTO HUMANO --}}
         {{-- ===================================================== --}}
 
-        @if(auth()->user()->hasPermission('employee.view'))
+       @if(auth()->user()->hasPermission('employee.view') ||
+        auth()->user()->hasRole('admin'))
 
             <div
                 x-data="{
@@ -380,6 +381,7 @@
                     </a>
 
 
+                    @if(auth()->user()->hasRole('admin'))
                     {{-- ================================================= --}}
                     {{-- PLANILLAS --}}
                     {{-- ================================================= --}}
@@ -531,6 +533,7 @@
                         </div>
 
                     </div>
+                @endif
 
                 </div>
 
