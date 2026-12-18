@@ -72,6 +72,12 @@ class PermissionSeeder extends Seeder
         ['name'=>'employee.edit','label'=>'Editar empleados'],
         ['name'=>'employee.disable','label'=>'Desactivar empleados'],
 
+        // PLANILLAS
+        ['name' => 'planillas.view', 'label' => 'Ver planillas',],
+        ['name' => 'planillas.create', 'label' => 'Crear planillas',],
+        ['name' => 'planillas.edit', 'label' => 'Editar planillas',],
+        ['name' => 'planillas.delete', 'label' => 'Eliminar planillas',],
+
         // CAJA CHICA - REPORTES
         ['name'=>'caja.report','label'=>'Ver reportes de caja chica'],
 

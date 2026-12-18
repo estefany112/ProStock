@@ -66,6 +66,11 @@ class RolePermissionSeeder extends Seeder
                 'create_vehicles',
                 'edit_vehicles',
                 'delete_vehicles',
+
+                'planillas.view',
+                'planillas.create',
+                'planillas.edit',
+                'planillas.delete',
             ])->pluck('id')
         );
 

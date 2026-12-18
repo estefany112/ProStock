@@ -16,6 +16,11 @@ class PlanillaController extends Controller
 {
     public function index()
     {
+        abort_unless(
+            auth()->user()->hasPermission('planillas.view'),
+            403
+        );
+
         $planillas = Planilla::orderBy('fecha_inicio', 'desc')->get();
         return view('planillas.index', compact('planillas'));
     }
@@ -23,6 +28,10 @@ class PlanillaController extends Controller
    
     public function reportes(Request $request)
     {
+        abort_unless(
+            auth()->user()->hasPermission('planillas.view'),
+            403
+        );
         $filtros = $request->validate([
             'anio' => 'nullable|integer|min:2000|max:2100',
             'mes' => 'nullable|integer|min:1|max:12',
@@ -96,6 +105,11 @@ class PlanillaController extends Controller
 
     public function generarReportePdf(Request $request)
     {
+        abort_unless(
+            auth()->user()->hasPermission('planillas.view'),
+            403
+        );
+
         // 1. Validar filtros
         $filtros = $request->validate([
             'anio' => 'required|integer|min:2000|max:2100',
@@ -324,6 +338,11 @@ class PlanillaController extends Controller
 
    public function store(Request $request)
 {
+    abort_unless(
+        auth()->user()->hasPermission('planillas.create'),
+        403
+    );
+
     $request->validate([
         'fecha_inicio' => 'required|date',
         'fecha_fin' => 'required|date|after:fecha_inicio',
@@ -417,6 +436,11 @@ private function generarPlanilla($planilla)
 
 public function cerrar($id)
 {
+    abort_unless(
+        auth()->user()->hasPermission('planillas.edit'),
+        403
+    );
+
     $planilla = Planilla::findOrFail($id);
 
     if ($planilla->estado == 'cerrada') {
@@ -431,6 +455,11 @@ public function cerrar($id)
 
 public function show($id)
 {
+    abort_unless(
+        auth()->user()->hasPermission('planillas.view'),
+        403
+    );
+
     $planilla = Planilla::with('employees')->findOrFail($id);
 
     $inicio = \Carbon\Carbon::parse($planilla->fecha_inicio);
@@ -491,6 +520,11 @@ public function show($id)
 
 public function boleta($planillaId, $empleadoId)
 {
+    abort_unless(
+        auth()->user()->hasPermission('planillas.view'),
+        403
+    );
+
     $planilla = Planilla::with('employees')->findOrFail($planillaId);
 
     $empleado = $planilla->employees()
@@ -539,6 +573,11 @@ public function boleta($planillaId, $empleadoId)
 
 public function editarIsr($id)
 {
+    abort_unless(
+        auth()->user()->hasPermission('planillas.edit'),
+        403
+    );
+
     $planilla = Planilla::with('employees')->findOrFail($id);
 
     if ($planilla->estado === 'cerrada') {
@@ -550,6 +589,11 @@ public function editarIsr($id)
 
 public function guardarIsr(Request $request, $id)
 {
+    abort_unless(
+        auth()->user()->hasPermission('planillas.edit'),
+        403
+    );
+
     $planilla = Planilla::with('employees')->findOrFail($id);
 
     foreach ($request->isr as $empleadoId => $isr) {
@@ -579,6 +623,11 @@ public function guardarIsr(Request $request, $id)
 
 public function copiarDatosAnterior($id)
 {
+    abort_unless(
+        auth()->user()->hasPermission('planillas.edit'),
+        403
+    );
+
     $planillaActual = Planilla::with('employees')->findOrFail($id);
 
     if ($planillaActual->estado === 'cerrada') {
@@ -619,6 +668,11 @@ public function copiarDatosAnterior($id)
 
 public function previewBoleta($planillaId, $empleadoId)
 {
+    abort_unless(
+        auth()->user()->hasPermission('planillas.view'),
+        403
+    );
+
     $planilla = Planilla::findOrFail($planillaId);
     $empleado = $planilla->employees()
         ->where('employee_id', $empleadoId)
@@ -637,6 +691,11 @@ public function previewBoleta($planillaId, $empleadoId)
 
     public function recalcular($id)
     {
+        abort_unless(
+            auth()->user()->hasPermission('planillas.edit'),
+            403
+        );
+
         $planilla = Planilla::with('employees')->findOrFail($id);
 
         if ($planilla->estado === 'cerrada') {
@@ -690,6 +749,11 @@ public function previewBoleta($planillaId, $empleadoId)
 
     public function agregarfaltantes($id)
 {
+    abort_unless(
+        auth()->user()->hasPermission('planillas.edit'),
+        403
+    );
+
     $planilla = Planilla::with('employees')->findOrFail($id);
 
     if ($planilla->estado === 'cerrada') {
@@ -754,6 +818,11 @@ public function previewBoleta($planillaId, $empleadoId)
 
 public function marcarPagado($planillaId, $empleadoId)
 {
+    abort_unless(
+        auth()->user()->hasPermission('planillas.edit'),
+        403
+    );
+
     $planilla = Planilla::findOrFail($planillaId);
 
     // Buscar el detalle del empleado dentro de esta planilla
