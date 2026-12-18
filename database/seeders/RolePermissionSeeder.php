@@ -1,4 +1,3 @@
-
 <?php
 
 namespace Database\Seeders;
@@ -21,68 +20,87 @@ class RolePermissionSeeder extends Seeder
         $compras = Role::where('name', 'compras')->firstOrFail();
         $auditor = Role::where('name', 'auditor')->firstOrFail();
 
-        // Permisos administrativos permitidos
-        $permisosAdministrativos = [
-            'view_products',
-            'create_products',
-            'edit_products',
-            'delete_products',
-
-            'view_entries',
-            'create_entries',
-            'approve_entries',
-
-            'view_exits',
-            'create_exits',
-            'approve_exits',
-
-            'view_users',
-            'assign_roles',
-
-            'view_reports',
-            'export_reports',
-
-            'caja.view',
-            'caja.open',
-            'caja.move',
-            'caja.close',
-            'caja.report',
-            'caja.history',
-
-            'employee.view',
-            'employee.create',
-            'employee.edit',
-            'employee.disable',
-
-            'solicitudes.view',
-            'solicitudes.create',
-            'solicitudes.approve',
-            'solicitudes.deliver',
-
-            'view_product_price',
-            'edit_product_price',
-
-            'view_vehicles',
-            'create_vehicles',
-            'edit_vehicles',
-            'delete_vehicles',
-        ];
-
-        // ADMIN: todos los permisos administrativos conocidos
+        // ADMIN
         $admin->permissions()->sync(
-            Permission::whereIn('name', $permisosAdministrativos)
-                ->pluck('id')
+            Permission::whereIn('name', [
+                'view_products',
+                'create_products',
+                'edit_products',
+                'delete_products',
+
+                'view_entries',
+                'create_entries',
+                'approve_entries',
+
+                'view_exits',
+                'create_exits',
+                'approve_exits',
+
+                'view_users',
+                'assign_roles',
+
+                'view_reports',
+                'export_reports',
+
+                'caja.view',
+                'caja.open',
+                'caja.move',
+                'caja.close',
+                'caja.report',
+                'caja.history',
+
+                'employee.view',
+                'employee.create',
+                'employee.edit',
+                'employee.disable',
+
+                'solicitudes.view',
+                'solicitudes.create',
+                'solicitudes.approve',
+                'solicitudes.deliver',
+
+                'view_product_price',
+                'edit_product_price',
+
+                'view_vehicles',
+                'create_vehicles',
+                'edit_vehicles',
+                'delete_vehicles',
+            ])->pluck('id')
         );
 
-        // ASISTENTE: mismos permisos, excepto asignación de roles
-        $permisosAsistente = array_diff(
-            $permisosAdministrativos,
-            ['assign_roles']
-        );
-
+        // ASISTENTE
         $asistente->permissions()->sync(
-            Permission::whereIn('name', $permisosAsistente)
-                ->pluck('id')
+            Permission::whereIn('name', [
+                'view_products',
+                'create_products',
+                'edit_products',
+
+                'view_entries',
+                'create_entries',
+
+                'view_exits',
+                'create_exits',
+
+                'solicitudes.view',
+                'solicitudes.deliver',
+
+                'view_vehicles',
+                'create_vehicles',
+                'edit_vehicles',
+
+                'clientes.view',
+                'clientes.create',
+                'clientes.edit',
+
+                'cotizaciones.view',
+                'cotizaciones.create',
+                'cotizaciones.edit',
+                'cotizaciones.pdf',
+
+                'view_vehicle_trips',
+                'create_vehicle_trips',
+            ])->pluck('id')
         );
 
         // ALMACÉN
@@ -105,9 +123,9 @@ class RolePermissionSeeder extends Seeder
             Permission::whereIn('name', [
                 'view_products',
                 'create_exits',
-                'view_vehicles',
-                'solicitudes.create',
                 'solicitudes.view',
+                'solicitudes.create',
+                'view_vehicles',
             ])->pluck('id')
         );
 
