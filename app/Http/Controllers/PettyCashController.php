@@ -97,6 +97,10 @@ class PettyCashController extends Controller
 
     public function close()
     {
+        if (!auth()->user()->hasPermission('caja.close')) {
+            abort(403);
+        }
+
         $cash = PettyCash::where('status', 'open')->first();
 
         if (!$cash) {
@@ -114,7 +118,7 @@ class PettyCashController extends Controller
 
     public function history()
     {
-        if (!auth()->user()->hasPermission('caja.report')) {
+        if (!auth()->user()->hasPermission('caja.history')) {
             abort(403);
         }
 
@@ -127,6 +131,10 @@ class PettyCashController extends Controller
 
     public function generateReport()
     {
+            if (!auth()->user()->hasPermission('caja.report')) {
+                abort(403);
+            }
+
         $cash = PettyCash::where('status','open')->first();
 
         if(!$cash){
@@ -151,6 +159,10 @@ class PettyCashController extends Controller
 
     public function sendReport()
     {
+            if (!auth()->user()->hasPermission('caja.report')) {
+            abort(403);
+        }
+
         Mail::to(env('REPORT_EMAIL'))->send(new PettyCashReportMail());
 
         return back()->with('success', 'Reporte enviado correctamente');

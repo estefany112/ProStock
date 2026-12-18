@@ -546,7 +546,7 @@
         {{-- FINANZAS --}}
         {{-- ===================================================== --}}
 
-        @if(auth()->user()->hasAnyRole(['admin', 'auditor']))
+        @if(auth()->user()->hasPermission('caja.view'))
 
             <a
                 href="{{ route('caja.index') }}"

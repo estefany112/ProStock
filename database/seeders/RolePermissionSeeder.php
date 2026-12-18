@@ -107,6 +107,13 @@ class RolePermissionSeeder extends Seeder
                 'create_vehicle_trips',
 
                  'employee.view',
+
+                 'caja.view',
+                 'caja.open',
+                 'caja.move',
+                 'caja.close',
+                 'caja.history',
+                 'caja.report',
             ])->pluck('id')
         );
 
