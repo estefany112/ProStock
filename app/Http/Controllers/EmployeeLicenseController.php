@@ -14,6 +14,11 @@ class EmployeeLicenseController extends Controller
      */
     public function edit(Employee $employee)
     {
+        abort_unless(
+            auth()->user()->hasRole('admin'),
+            403
+        );
+
         $license = $employee->licenses()
             ->orderByDesc('expires_at')
             ->first();
@@ -29,6 +34,11 @@ class EmployeeLicenseController extends Controller
      */
     public function store(Request $request, Employee $employee)
     {
+        abort_unless(
+            auth()->user()->hasRole('admin'),
+            403
+        );
+
         $validated = $request->validate([
             'license_number' => [
                 'required',
@@ -64,6 +74,11 @@ class EmployeeLicenseController extends Controller
         Employee $employee,
         EmployeeLicense $license
     ) {
+        abort_unless(
+            auth()->user()->hasRole('admin'),
+            403
+        );
+
         // Seguridad: comprobar que la licencia pertenece al empleado.
         if ($license->employee_id !== $employee->id) {
             abort(404);
@@ -93,7 +108,7 @@ class EmployeeLicenseController extends Controller
         $license->update($validated);
 
         return redirect()
-            ->route('employees.license.edit', $employee)
+            ->route('employees.index', $employee)
             ->with('success', 'Licencia actualizada correctamente.');
     }
 }
