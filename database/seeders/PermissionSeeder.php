@@ -55,6 +55,30 @@ class PermissionSeeder extends Seeder
         ['name'=>'solicitudes.approve','label'=>'Aprobar solicitudes'],
         ['name'=>'solicitudes.deliver','label'=>'Entregar solicitudes'],
 
+        // GESTIÓN COMERCIAL - CLIENTES
+        ['name'=>'clientes.view','label'=>'Ver clientes'],
+        ['name'=>'clientes.create','label'=>'Crear clientes'],
+        ['name'=>'clientes.edit','label'=>'Editar clientes'],
+
+        // GESTIÓN COMERCIAL - COTIZACIONES
+        ['name'=>'cotizaciones.view','label'=>'Ver cotizaciones'],
+        ['name'=>'cotizaciones.create','label'=>'Crear cotizaciones'],
+        ['name'=>'cotizaciones.edit','label'=>'Editar cotizaciones'],
+        ['name'=>'cotizaciones.pdf','label'=>'Generar PDF de cotizaciones'],
+
+        // EMPLEADOS
+        ['name'=>'employee.view','label'=>'Ver empleados'],
+        ['name'=>'employee.create','label'=>'Crear empleados'],
+        ['name'=>'employee.edit','label'=>'Editar empleados'],
+        ['name'=>'employee.disable','label'=>'Desactivar empleados'],
+
+        // CAJA CHICA - REPORTES
+        ['name'=>'caja.report','label'=>'Ver reportes de caja chica'],
+
+        // VIAJES DE VEHÍCULOS
+        ['name'=>'view_vehicle_trips','label'=>'Ver viajes de vehículos'],
+        ['name'=>'create_vehicle_trips','label'=>'Registrar salidas y retornos'],
+
         // VEHÍCULOS
         ['name'=>'view_vehicles','label'=>'Ver vehículos'],
         ['name'=>'create_vehicles','label'=>'Crear vehículos'],
