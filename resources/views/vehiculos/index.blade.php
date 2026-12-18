@@ -263,29 +263,26 @@
 
             </div>
 
-
-            @if(auth()->user()->hasPermission('edit_vehicles') || auth()->user()->hasPermission('delete_vehicles'))
-
-                {{-- BOTÓN --}}
+            {{-- BOTÓN --}}
+            @if(auth()->user()->hasPermission('create_vehicles'))
                 <a href="{{ route('vehiculos.create') }}"
-                   class="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 font-semibold shadow-lg shadow-blue-600/25">
+                class="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white px-5 py-3 rounded-xl transition-all duration-200 flex items-center justify-center gap-2 font-semibold shadow-lg shadow-blue-600/25">
 
                     <svg class="w-5 h-5"
-                         fill="none"
-                         viewBox="0 0 24 24"
-                         stroke="currentColor">
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor">
 
                         <path stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="2.5"
-                              d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                            stroke-linejoin="round"
+                            stroke-width="2.5"
+                            d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
 
                     </svg>
 
                     Registrar Vehículo
 
                 </a>
-
             @endif
 
         </div>
@@ -737,6 +734,7 @@
 
 
                                     {{-- EDITAR --}}
+                                    @if(auth()->user()->hasPermission('edit_vehicles'))
                                     <a href="{{ route('vehiculos.edit', $vehiculo->id) }}"
                                        class="inline-flex items-center gap-1.5
                                               px-3 py-1.5
@@ -765,9 +763,10 @@
                                         Editar
 
                                     </a>
-
+                                @endif
 
                                     {{-- ELIMINAR --}}
+                                    @if(auth()->user()->hasPermission('delete_vehicles'))
                                     <form action="{{ route('vehiculos.destroy', $vehiculo->id) }}"
                                           method="POST"
                                           class="form-eliminar-vehiculo">
@@ -793,6 +792,7 @@
                                         </button>
 
                                     </form>
+                                    @endif
 
                                 </div>
 

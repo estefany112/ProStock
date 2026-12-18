@@ -155,8 +155,9 @@
         {{-- OPERACIONES --}}
         {{-- ===================================================== --}}
 
-        @if(auth()->user()->hasAnyRole(['admin', 'almacen']))
-
+        @if(auth()->user()->hasAnyRole(['admin', 'almacen']) ||
+            auth()->user()->hasPermission('view_products') ||
+            auth()->user()->hasPermission('view_vehicles'))
             <div
                 x-data="{
                     open: {{ request()->routeIs('solicitudes.*')
@@ -204,6 +205,7 @@
                 <div x-cloak x-show="open" x-collapse class="pl-4 space-y-1">
 
                     {{-- SOLICITUDES --}}
+                    @if(auth()->user()->hasPermission('solicitudes.view'))
                     <a
                         href="{{ route('solicitudes.index') }}"
                         class="block px-4 py-2 text-sm rounded-lg border-l-2
@@ -213,8 +215,10 @@
                     >
                         Gestión Solicitudes
                     </a>
-
+                    @endif
+                    
                     {{-- INVENTARIO --}}
+                    @if(auth()->user()->hasPermission('view_products'))
                     <a
                         href="{{ route('prostock.index') }}"
                         class="block px-4 py-2 text-sm rounded-lg border-l-2
@@ -224,12 +228,12 @@
                     >
                         Inventario
                     </a>
-
+                    @endif
 
                     {{-- ================================================= --}}
                     {{-- SUBMENÚ DE VEHÍCULOS --}}
                     {{-- ================================================= --}}
-
+                    @if(auth()->user()->hasPermission('view_vehicles'))
                     <div
                         x-data="{
                             openVehiculos: {{ request()->routeIs('vehiculos.*') || request()->routeIs('vehicle-trips.*') ? 'true' : 'false' }}
@@ -260,6 +264,7 @@
                         <div x-cloak x-show="openVehiculos" x-collapse class="pl-4 space-y-1">
 
                             {{-- ADMINISTRAR VEHÍCULOS --}}
+                            @if(auth()->user()->hasPermission('view_vehicles'))
                             <a
                                 href="{{ route('vehiculos.index') }}"
                                 class="block px-4 py-2 text-sm rounded-lg border-l-2
@@ -269,8 +274,10 @@
                             >
                                 Administrar vehículos
                             </a>
+                            @endif
 
                             {{-- REGISTRAR SALIDA / CHECKLIST --}}
+                            @if(auth()->user()->hasPermission('create_vehicles'))
                             <a
                                 href="{{ route('vehicle-trips.departure.create') }}"
                                 class="block px-4 py-2 text-sm rounded-lg border-l-2
@@ -280,8 +287,10 @@
                             >
                                 Registrar salida / Checklist
                             </a>
+                            @endif
 
                             {{-- CONTROL DE VIAJES --}}
+                            @if(auth()->user()->hasPermission('view_vehicle_trips'))
                             <a
                                 href="{{ route('vehicle-trips.index') }}"
                                 class="block px-4 py-2 text-sm rounded-lg border-l-2
@@ -291,10 +300,12 @@
                             >
                                 Control de viajes
                             </a>
+                            @endif
 
                         </div>
 
                     </div>
+                    @endif
 
                 </div>
 
